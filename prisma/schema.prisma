@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Bot {
+  id          String    @id @default(cuid())
+  name        String
+  domain      String
+  description String?
+  openmicId   String?
+  prompt      String
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  callLogs    CallLog[]
+
+  @@map("bots")
+}
+
+model CallLog {
+  id            String   @id @default(cuid())
+  botId         String
+  callId        String   @unique
+  status        String
+  duration      Int?
+  transcript    String?
+  metadata      String?
+  preCallData   String?
+  postCallData  String?
+  functionCalls String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  @@map("call_logs")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  name       String
+  email      String?  @unique
+  phone      String?
+  domain     String
+  externalId String?
+  metadata   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("users")
+}
